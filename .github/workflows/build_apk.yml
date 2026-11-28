@@ -13,13 +13,14 @@ jobs:
 
     steps:
       - name: Kodu indir
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
+      # Android lint aracı Java 21 gerektirir (Java 17'de hata veriyordu).
       - name: Java kur
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
 
       - name: Flutter kur
         uses: subosito/flutter-action@v2
@@ -49,7 +50,7 @@ jobs:
         run: flutter build apk --release
 
       - name: APK'yı yükle
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: my-app-apk
           path: build/app/outputs/flutter-apk/app-release.apk
