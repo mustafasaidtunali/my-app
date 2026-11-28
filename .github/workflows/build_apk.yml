@@ -1,0 +1,55 @@
+name: Build APK
+
+# Elle başlatmak için: GitHub > Actions > "Build APK" > Run workflow
+# Ayrıca main dalına her push'ta otomatik çalışır.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Kodu indir
+        uses: actions/checkout@v4
+
+      - name: Java kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Flutter kur
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      # Zip'te android/ klasörü yok; yoksa burada oluşturulur.
+      - name: Android klasörünü oluştur (yoksa)
+        run: |
+          if [ ! -d android ]; then
+            flutter create . --project-name my_app --platforms=android
+          fi
+
+      # WebView'in internete çıkabilmesi için gerekli izin.
+      - name: İnternet iznini ekle (yoksa)
+        run: |
+          MANIFEST=android/app/src/main/AndroidManifest.xml
+          if ! grep -q "android.permission.INTERNET" "$MANIFEST"; then
+            sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET" />\n    <application|' "$MANIFEST"
+          fi
+
+      - name: Paketleri indir
+        run: flutter pub get
+
+      - name: APK derle
+        run: flutter build apk --release
+
+      - name: APK'yı yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: my-app-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
